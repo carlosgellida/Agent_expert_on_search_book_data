@@ -1,0 +1,5 @@
+FROM ./DeepSeek-R1-Distill-Qwen-14B-Q4_K_M.gguf
+# Bajamos el contexto a 8k para que no explote la VRAM al razonar
+PARAMETER num_ctx 8192
+# El stop signal para que no divague
+PARAMETER stop "<|file_separator|>"

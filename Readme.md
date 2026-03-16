@@ -6,7 +6,7 @@ Un agente inteligente de búsqueda y síntesis de información en documentos PDF
 
 Este proyecto está optimizado y probado para funcionar en hardware de consumo con recursos limitados:
 * **Hardware:** Laptop con GPU NVIDIA GeForce RTX 3050.
-* **Modelo:** `llama3-r1-8B` (Reasoning Model).
+* **Modelo:** `llama3-r1-8B` (DeepSeek-R1-Distill-Llama-8B).
 * **Cuantización:** 4-bits (para caber en la VRAM de la RTX 3050 manteniendo un rendimiento de ~6 a 9 tokens/segundo).
 * **Stack Core:** Python 3, `PyMuPDF` (fitz) para la manipulación del documento, y `Ollama` para la inferencia local.
 
@@ -18,6 +18,34 @@ Específicamente, el proyecto busca resolver los siguientes retos del uso de LLM
 1. **Saturación de Contexto:** Evitar inyectar un libro completo de 1000 páginas en la memoria del modelo.
 2. **Control de Modelos R1:** Dominar las etiquetas de razonamiento (`<think>`) para evitar bucles infinitos de repetición y "amnesia" por límite de tokens.
 3. **Mapeo de Paginación:** Sincronizar el índice lógico (metadatos) con las páginas absolutas reales del archivo PDF.
+
+## 🛠️ Instalación y Configuración (Para principiantes)
+
+Si eres nuevo en el mundo de los LLMs locales, sigue estos pasos para replicar este entorno exacto en tu máquina.
+
+**1. Requisitos previos**
+Asegúrate de tener instalados [Python 3](https://www.python.org/downloads/) y [Ollama](https://ollama.com/).
+
+**2. Descarga del modelo cuantizado**
+Descarga los pesos del modelo (en formato GGUF) directamente desde Hugging Face. Este archivo está optimizado para consumir poca memoria RAM/VRAM. Abre tu terminal y ejecuta:
+
+```bash
+wget -c https://huggingface.co/unsloth/DeepSeek-R1-Distill-Llama-8B-GGUF/resolve/main/DeepSeek-R1-Distill-Llama-8B-Q4_K_M.gguf
+```
+
+**3. Creación del modelo en Ollama**
+En este repositorio encontrarás el archivo `Modelfile2`. Este archivo le da las instrucciones a Ollama sobre cómo cargar y utilizar el modelo que acabamos de descargar. Crea el modelo local ejecutando:
+
+```bash
+ollama create llama3-r1-8B -f Modelfile2
+```
+
+**4. Instalación de dependencias de Python**
+Instala las librerías necesarias para leer el PDF y comunicarte con la API de Ollama:
+
+```bash
+pip install pymupdf ollama
+```
 
 ## ⚙️ Arquitectura de la Estrategia (Pipeline de 3 Pasos)
 
@@ -39,5 +67,9 @@ Hasta la fecha, el pipeline ha demostrado ser altamente efectivo en libros de in
 
 ## 🚀 Uso
 
+Simplemente ejecuta el script en tu terminal. Asegúrate de tener tu archivo PDF (ej. `chapra.pdf`) en el mismo directorio.
+
 ```bash
 python3 search_in_book.py
+```
+Revisa el archivo `extraccion_pdf.log` generado durante la ejecución para ver los prompts crudos y el proceso de razonamiento del modelo.
